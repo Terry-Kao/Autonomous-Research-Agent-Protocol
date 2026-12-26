@@ -161,13 +161,19 @@ def project_path(root: Path, path: str | Path, *, must_exist: bool = False) -> P
     return resolved
 
 
-def validate_project(root: Path) -> list[str]:
+def validate_project(root: Path, *, strict: bool = False) -> list[str]:
+    return _validated_gates(root, strict=strict)[0]
+
+
+def _validated_gates(root: Path, *, strict: bool) -> tuple[list[str], list[dict[str, Any]]]:
+    """Evaluate the same gate records that passed validation."""
+
     errors: list[str] = []
     for relative in REQUIRED_FILES:
         if not (root / relative).is_file():
             errors.append(f"missing required file: {relative}")
     if errors:
-        return errors
+        return errors, []
 
     try:
         state = load_json(root / "control/PROJECT_STATE.json")
@@ -175,10 +181,10 @@ def validate_project(root: Path) -> list[str]:
         gates = load_json(root / "control/GATES.json")
         artifact_index = load_json(root / "control/ARTIFACT_INDEX.json")
     except (OSError, ValueError, json.JSONDecodeError) as error:
-        return [f"invalid JSON: {error}"]
+        return [f"invalid JSON: {error}"], []
 
     if not all(isinstance(item, dict) for item in (state, protocol, gates, artifact_index)):
-        return ["all control files must contain a JSON object"]
+        return ["all control files must contain a JSON object"], []
 
     for field in ("project", "phase", "status", "next_action"):
         if not isinstance(state.get(field), str) or not state[field].strip():
@@ -189,9 +195,17 @@ def validate_project(root: Path) -> list[str]:
         errors.append("PROTOCOL.frozen must be boolean")
     if protocol.get("frozen") and not protocol.get("frozen_at"):
         errors.append("a frozen protocol requires frozen_at")
+    if strict and protocol.get("frozen") is not True:
+        errors.append("strict mode requires a frozen protocol")
+    if strict and protocol.get("frozen") is True:
+        stamp = protocol.get("frozen_at")
+        if not isinstance(stamp, str) or not stamp.strip():
+            errors.append("strict mode requires a non-blank frozen_at string")
     if not isinstance(gates.get("gates"), list) or not gates["gates"]:
         errors.append("GATES.gates must contain at least one gate")
     else:
+        if strict and not any(isinstance(g, dict) and g.get("mandatory") is True for g in gates["gates"]):
+            errors.append("strict mode requires at least one mandatory gate")
         ids: set[str] = set()
         for gate in gates["gates"]:
             if not isinstance(gate, dict):
@@ -212,6 +226,9 @@ def validate_project(root: Path) -> list[str]:
             evidence = gate.get("evidence")
             if not isinstance(evidence, list) or not all(isinstance(item, str) and item for item in evidence):
                 errors.append(f"gate {gate_id!r} evidence must be a list of non-empty strings")
+            elif strict and gate.get("mandatory") is True and status == "PASS":
+                if not any(item.strip() and not item.startswith(("https://", "http://")) for item in evidence):
+                    errors.append(f"strict mode requires indexed local evidence for mandatory PASS {gate_id!r}")
     artifacts = artifact_index.get("artifacts")
     if not isinstance(artifacts, list):
         errors.append("ARTIFACT_INDEX.artifacts must be a list")
@@ -258,7 +275,7 @@ def validate_project(root: Path) -> list[str]:
                     continue
                 if evidence not in indexed:
                     errors.append(f"gate {gate.get('id')!r} evidence is not indexed: {evidence}")
-    return errors
+    return errors, [] if errors else gates["gates"]
 
 
 def index_artifacts(root: Path, paths: list[Path], purpose: str = "run evidence") -> dict[str, Any]:
@@ -294,21 +311,23 @@ def index_artifacts(root: Path, paths: list[Path], purpose: str = "run evidence"
         return result
 
 
-def evaluate_gates(root: Path, reviewer: str) -> dict[str, Any]:
+def evaluate_gates(root: Path, reviewer: str, *, strict: bool = False) -> dict[str, Any]:
     if not isinstance(reviewer, str) or reviewer == "":
         raise ValueError("reviewer must be a non-empty string")
-    errors = validate_project(root)
+    if strict and not reviewer.strip():
+        raise ValueError("strict mode requires a non-blank reviewer")
+    errors, gates = _validated_gates(root, strict=strict)
     if errors:
         decision = "BLOCKED"
         failed = ["project-contract"]
     else:
-        gates = load_json(root / "control/GATES.json")["gates"]
         failed = [gate["id"] for gate in gates if gate["mandatory"] and gate["status"] == "FAIL"]
         pending = [gate["id"] for gate in gates if gate["mandatory"] and gate["status"] in {"PENDING", "UNSUPPORTED"}]
         decision = "REVISE" if failed else "BLOCKED" if pending else "PASS"
         failed += pending
     return {
         "decision": decision,
+        **({"strict": True} if strict else {}),
         "reviewer": reviewer,
         "reviewed_at": utc_now(),
         "failed_or_pending_gates": failed,

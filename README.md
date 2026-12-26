@@ -146,3 +146,19 @@ integration reports are recorded separately from AI/bot review.
 Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please report vulnerabilities according to [SECURITY.md](SECURITY.md), not in a public issue.
 
 Licensed under the [MIT License](LICENSE).
+
+### Optional strict gate evaluation (v0.2 proposal)
+
+Run `arap gate examples/minimal-project --reviewer example --strict` in a
+disposable copy. Use `--output control/STRICT_DECISION.json` to keep the
+default decision separate. The flag is off by default. It requires a frozen
+protocol, at least one mandatory gate, and at least one indexed local
+artifact for each mandatory PASS. HTTPS links can supplement local evidence.
+These project violations produce BLOCKED. A whitespace-only reviewer is an
+input error and leaves any prior decision untouched. Check exit status and
+stderr before consuming output. Strict decision records include `"strict": true`.
+
+Python callers can use `evaluate_gates(root, reviewer, strict=True)` or
+`validate_project(root, strict=True)` for project checks. These checks do
+not authenticate reviewers, verify the time of freezing, prove that evidence
+supports a claim, or provide an atomic snapshot of a changing directory.
