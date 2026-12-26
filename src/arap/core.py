@@ -295,6 +295,8 @@ def index_artifacts(root: Path, paths: list[Path], purpose: str = "run evidence"
 
 
 def evaluate_gates(root: Path, reviewer: str) -> dict[str, Any]:
+    if not isinstance(reviewer, str) or reviewer == "":
+        raise ValueError("reviewer must be a non-empty string")
     errors = validate_project(root)
     if errors:
         decision = "BLOCKED"

@@ -48,6 +48,33 @@ def test_all_mandatory_pass(tmp_path: Path) -> None:
     assert evaluate_gates(root, "reviewer")["decision"] == "PASS"
 
 
+def test_empty_reviewer_is_rejected_before_evaluation(tmp_path: Path) -> None:
+    root = tmp_path / "demo"
+    init_project(root)
+    with pytest.raises(ValueError, match="reviewer must be a non-empty string"):
+        evaluate_gates(root, "")
+
+
+@pytest.mark.parametrize("has_previous", [False, True])
+def test_empty_reviewer_does_not_write_decision(
+    tmp_path: Path, capsys: pytest.CaptureFixture, has_previous: bool
+) -> None:
+    root = tmp_path / "demo"
+    init_project(root)
+    decision = root / "control/GATE_DECISION.json"
+    if has_previous:
+        decision.write_bytes(b"previous decision")
+
+    assert main(["gate", str(root), "--reviewer", ""]) == 2
+    captured = capsys.readouterr()
+    assert "reviewer must be a non-empty string" in captured.err
+    assert not captured.out
+    if has_previous:
+        assert decision.read_bytes() == b"previous decision"
+    else:
+        assert not decision.exists()
+
+
 def test_index_records_hash(tmp_path: Path) -> None:
     root = tmp_path / "demo"
     init_project(root)
