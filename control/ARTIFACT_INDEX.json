@@ -191,9 +191,9 @@
     },
     {
       "path": "src/arap/core.py",
-      "purpose": "Windows native containment remediation",
-      "sha256": "64bb376a20e8ae171b0d100274c465e220404fe9d1908428537411fd938e5b73",
-      "size_bytes": 13781,
+      "purpose": "Non-empty reviewer contract and regression coverage",
+      "sha256": "7591ee2ae363bf0c1257f1926be74962ba8f6f1e4bda581d0670f17dc452b346",
+      "size_bytes": 13901,
       "status": "CURRENT"
     },
     {
@@ -205,9 +205,9 @@
     },
     {
       "path": "tests/test_core.py",
-      "purpose": "round-two security review remediation",
-      "sha256": "fa6723234cb426df0d833670c382041b292e1db55051196767e8891a60ea56fe",
-      "size_bytes": 16087,
+      "purpose": "Non-empty reviewer contract and regression coverage",
+      "sha256": "946a4dedc3d59382ce3de48731b0d72d8f3c90f50268fdab0afb23f2c7d87baa",
+      "size_bytes": 17015,
       "status": "CURRENT"
     },
     {
@@ -218,5 +218,5 @@
       "status": "CURRENT"
     }
   ],
-  "updated_at": "2026-10-26T23:20:00+00:00"
+  "updated_at": "2026-12-26T10:47:17+00:00"
 }
