@@ -51,9 +51,9 @@
     },
     {
       "path": "README.md",
-      "purpose": "run evidence",
-      "sha256": "38b7cc312046f7cde4944379387af077113ef9c51d44f9cff3f3bc0186dde7ac",
-      "size_bytes": 7359,
+      "purpose": "Opt-in strict gate evaluation",
+      "sha256": "3ffe49d3a170905c32b46e52a168795c8631a9901b6215e3e05082046fd46284",
+      "size_bytes": 8312,
       "status": "CURRENT"
     },
     {
@@ -184,16 +184,16 @@
     },
     {
       "path": "src/arap/cli.py",
-      "purpose": "round-two security review remediation",
-      "sha256": "9b2d6ccdff5f5527f2611159be921cf57bbcf90a856aa2229a8e924e9871713a",
-      "size_bytes": 3936,
+      "purpose": "Opt-in strict gate evaluation",
+      "sha256": "d1d050fc67ae75efaf1da417aaca2c572770f2aedcef3685f74226f76fb0cceb",
+      "size_bytes": 4155,
       "status": "CURRENT"
     },
     {
       "path": "src/arap/core.py",
-      "purpose": "Non-empty reviewer contract and regression coverage",
-      "sha256": "7591ee2ae363bf0c1257f1926be74962ba8f6f1e4bda581d0670f17dc452b346",
-      "size_bytes": 13901,
+      "purpose": "Opt-in strict gate evaluation",
+      "sha256": "e32d304450592169801c63ac030788346eecb862467dca1aa43aa425ae0be16a",
+      "size_bytes": 15165,
       "status": "CURRENT"
     },
     {
@@ -216,7 +216,14 @@
       "sha256": "1a0cb42613750ee718d416b09f52fd65ff1b54695239f69ef1c11f5ee57a3e69",
       "size_bytes": 5410,
       "status": "CURRENT"
+    },
+    {
+      "path": "tests/test_strict.py",
+      "status": "CURRENT",
+      "sha256": "f79122526ea50a40920b3eaa61a78823bab83e0e8e35a7256a016db826820f17",
+      "size_bytes": 3205,
+      "purpose": "Opt-in strict gate evaluation"
     }
   ],
-  "updated_at": "2026-12-26T10:47:17+00:00"
+  "updated_at": "2026-12-26T10:55:28+00:00"
 }

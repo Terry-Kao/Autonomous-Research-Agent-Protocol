@@ -49,6 +49,8 @@ def parser() -> argparse.ArgumentParser:
     gate = sub.add_parser("gate", help="evaluate declared gates")
     gate.add_argument("directory", type=Path)
     gate.add_argument("--reviewer", required=True)
+    gate.add_argument("--strict", action="store_true", help="require a frozen protocol, mandatory gates, "
+                      "indexed local evidence for mandatory PASS and a non-blank reviewer")
     gate.add_argument("--output", type=Path)
     return result
 
@@ -72,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"indexed {len(result['artifacts'])} artifact(s)")
         elif args.command == "gate":
             with pinned_project_root(args.directory) as (resolved_root, root_fd):
-                result = evaluate_gates(resolved_root, args.reviewer)
+                result = evaluate_gates(resolved_root, args.reviewer, strict=args.strict)
                 output = project_path(resolved_root, args.output or Path("control/GATE_DECISION.json"))
                 relative_output = output.relative_to(resolved_root)
                 write_json(
